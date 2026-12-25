@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeedGap · Tambaram Eastern Bypass at SSM Nagar</title>
+<style>/*__LEAFLET_CSS__*/</style>
+<script>/*__LEAFLET_JS__*/</script>
+<style>
+  :root{
+    --bg:#f6f3ec; --card:#fffdf8; --ink:#1d1d1b; --muted:#6b6a64; --line:#e2dccd;
+    --amber:#e8a317; --rust:#c2410c; --blood:#7f1d1d; --teal:#0f766e; --sky:#3b6e8f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:14px}
+  .brand{font-weight:800;letter-spacing:.02em;font-size:14px;text-transform:uppercase}
+  .brand b{background:var(--amber);padding:2px 6px;margin-right:6px}
+  h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:6px 0 0}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;border:1px solid var(--ink);padding:3px 9px;border-radius:99px;background:var(--card)}
+  .badge.warn{background:#fff1cc;border-color:var(--amber)}
+  .badge.ok{background:#dff3ee;border-color:var(--teal)}
+  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin:26px 0 8px;align-items:center}
+  .hero p.big{font:400 34px/1.2 Georgia,serif;margin:0}
+  .hero p.big em{font-style:normal;background:linear-gradient(transparent 60%,#f6d98a 60%)}
+  .hero .sub{color:var(--muted);margin-top:10px}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .n{font:700 28px/1 Georgia,serif}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:6px}
+  section{margin-top:30px}
+  h2{font:700 13px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;color:var(--muted)}
+  h2 span{color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{border:1px solid var(--ink);background:transparent;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+  .tab.on{background:var(--ink);color:#fff}
+  .grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+  #map{height:430px;border-radius:10px;border:1px solid var(--line)}
+  .seg h3{margin:0 0 4px;font:700 20px Georgia,serif}
+  .seg .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:14px}
+  .seg .row b{font-variant-numeric:tabular-nums}
+  .legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+  .ramp{height:10px;width:160px;border-radius:3px;background:linear-gradient(90deg,#efe6cf,#e8a317,#c2410c,#7f1d1d)}
+  svg text{font-family:system-ui,sans-serif}
+  .insights{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .ins{background:var(--card);border-left:5px solid var(--amber);border-radius:8px;padding:12px 14px}
+  .ins b{display:block;margin-bottom:4px}
+  .sim{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .sim label{display:block;font-size:13px;margin:10px 0 4px;color:var(--muted)}
+  .sim input[type=range]{width:100%}
+  .out{font:700 42px/1 Georgia,serif}
+  .muted{color:var(--muted)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  th{font-weight:600;color:var(--muted)}
+  .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;display:none;z-index:9999;max-width:260px}
+  footer{margin-top:36px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+  @media (max-width:860px){.hero,.grid2,.sim,.insights{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand"><b>SpeedGap</b>road safety screening</div>
+      <h1 id="title">Tambaram Eastern Bypass at SSM Nagar</h1>
+    </div>
+    <div class="badges" id="badges"></div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <p class="big" id="heroLine"></p>
+      <p class="sub" id="heroSub"></p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <section>
+    <h2><span>Where</span> and <span>when</span> the road is faster than people can survive</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid2">
+      <div>
+        <div id="map"></div>
+        <div class="legend">lower excess risk <div class="ramp"></div> higher · line width = crossing demand · click a stretch</div>
+      </div>
+      <div class="card seg" id="segcard"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>Speed profile</span> along the bypass, selected time window</h2>
+    <div class="card"><svg id="profile" viewBox="0 0 1000 330" width="100%"></svg></div>
+  </section>
+
+  <section>
+    <h2><span>Risk clock</span>: every 50 m stretch across the day</h2>
+    <div class="card"><svg id="heat" viewBox="0 0 1000 205" width="100%"></svg></div>
+  </section>
+
+  <section>
+    <h2><span>What we found</span></h2>
+    <div class="insights" id="insights"></div>
+  </section>
+
+  <section>
+    <h2><span>What if</span>: test a fix before building it</h2>
+    <div class="card sim">
+      <div>
+        <label>Cap traffic speed on the stretch <b id="capStretch"></b> to <b id="capVal"></b> km/h (raised crossing, rumble strips, enforcement)</label>
+        <input type="range" id="cap" min="20" max="80" step="5" value="80">
+        <label><input type="checkbox" id="addX"> Add a signalised crossing at <b id="xAt"></b> m</label>
+        <input type="range" id="xPos" min="0" max="1500" step="25" value="800">
+        <label><input type="checkbox" id="nightSig"> Make the existing signal work fully at night (enforced red, no flashing)</label>
+      </div>
+      <div>
+        <div class="muted">Pedestrian deaths risk across the day, relative to today</div>
+        <div class="out" id="simOut">-</div>
+        <div class="muted" id="simDetail" style="margin-top:8px"></div>
+        <div class="muted" style="margin-top:10px;font-size:12.5px">Model: Rosén &amp; Sander (2009) pedestrian fatality curve × exposure by time window. It compares options; it does not predict a count of deaths.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>Field video</span>: measured on the ground</h2>
+    <div class="card" id="video"></div>
+  </section>
+
+  <section>
+    <h2><span>The eyes</span>: detector trained on Chennai traffic</h2>
+    <div class="card" id="detector"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const S = D.summary, SEG = D.segments, P = S.params;
+const WK = Object.keys(S.windows);
+let win = "night";
+const LEN = Math.max(...SEG.map(s => s.end_m));
+const pd = v => 1 / (1 + Math.exp(6.9 - 0.09 * v));
+const hrs = k => S.windows[k].hours[1] - S.windows[k].hours[0];
+const fmt = (x, d = 0) => Number(x).toLocaleString("en-IN", {maximumFractionDigits: d, minimumFractionDigits: d});
+const ramp = t => { t = Math.max(0, Math.min(1, t));
+  const c = [[239,230,207],[232,163,23],[194,65,12],[127,29,29]]; const i = Math.min(2, Math.floor(t * 3)), f = t * 3 - i;
+  const a = c[i], b = c[i + 1]; return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(",")})`; };
+const TOP = SEG.reduce((a, b) => a.rank < b.rank ? a : b);
+const sig = S.signals[0];
+const tip = document.getElementById("tip");
+function showTip(e, h){ tip.innerHTML = h; tip.style.display = "block"; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; }
+function hideTip(){ tip.style.display = "none"; }
+
+// ---------- header & hero
+document.getElementById("title").textContent = "Tambaram Eastern Bypass at SSM Nagar";
+const prov = S.speeds_source !== "measured";
+document.getElementById("badges").innerHTML =
+  `<span class="badge">${fmt(S.road_length_m)} m screened · ${S.n_segments} stretches of 50 m</span>` +
+  `<span class="badge">posted limit ${S.posted_limit} km/h</span>` +
+  (prov ? `<span class="badge warn">speeds provisional until field video</span>` : `<span class="badge ok">speeds measured from field video</span>`);
+const n = TOP.windows.night;
+document.getElementById("heroLine").innerHTML =
+  `At night this road runs at <em>${n.v} km/h</em>. Where SSM Nagar and the school face each other, people survive <em>${n.v_safe}</em>.`;
+document.getElementById("heroSub").textContent =
+  `SpeedGap cuts the bypass into 50 m stretches, reads who lives and studies on each side, sets the speed a person can survive there, and compares it with the speed traffic actually does - hour by hour.`;
+const tot = SEG.reduce((a, s) => a + s.demand, 0), cov = SEG.filter(s => s.signal).reduce((a, s) => a + s.demand, 0);
+document.getElementById("kpis").innerHTML = [
+  [`${fmt(TOP.start_m)}-${fmt(TOP.end_m)} m`, "highest-risk stretch (rank 1)"],
+  [`${Math.round(100 * cov / tot)}%`, "of crossing demand within the signal's reach"],
+  [`${fmt(TOP.detour_m)} m`, "walk to the signal and back from the top stretch"],
+  [`${Math.round(100 * pd(n.v))}%`, `death risk for a pedestrian hit at ${n.v} km/h (vs ${(100 * pd(n.v_safe)).toFixed(1)}% at ${n.v_safe})`],
+].map(([a, b]) => `<div class="kpi"><div class="n">${a}</div><div class="l">${b}</div></div>`).join("");
+
+// ---------- tabs
+const tabs = document.getElementById("tabs");
+WK.forEach(k => { const b = document.createElement("button"); b.className = "tab" + (k === win ? " on" : ""); b.textContent = S.windows[k].label;
+  b.onclick = () => { win = k; [...tabs.children].forEach(c => c.classList.remove("on")); b.classList.add("on"); drawMap(); drawProfile(); }; tabs.appendChild(b); });
+
+// ---------- map
+const map = L.map("map", {scrollWheelZoom: false});
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, opacity: .45, attribution: "© OpenStreetMap contributors"}).addTo(map);
+const AREA = {residential: "#efe3c8", military: "#dfe3d6", forest: "#d4e2c6", industrial: "#e4dde6", grass: "#dcebcf", park: "#d4e9c8", school: "#f7d98b", college: "#f7d98b"};
+const ROADW = {primary: 0, tertiary: 4, unclassified: 3, residential: 2, living_street: 2, service: 1.2};
+(D.basemap.areas || []).forEach(a => L.polygon(a.ll, {stroke: false, fillColor: AREA[a.kind] || "#eee", fillOpacity: .75}).addTo(map));
+(D.basemap.roads || []).forEach(r => { if (ROADW[r.kind]) L.polyline(r.ll, {color: "#bdb5a2", weight: ROADW[r.kind]}).addTo(map).bindTooltip(r.name || r.kind); });
+(D.basemap.buildings || []).forEach(b => L.polygon(b.ll, {color: "#9c9381", weight: .6, fillColor: b.kind === "school" ? "#e8a317" : "#cfc6b2", fillOpacity: .9}).addTo(map));
+const layer = L.layerGroup().addTo(map);
+map.fitBounds(SEG.flatMap(s => s.geometry));
+if (sig) { const ss = SEG.find(s => s.signal); L.circleMarker(ss.mid_latlon, {radius: 9, color: "#1d1d1b", weight: 3, fillColor: "#0f766e", fillOpacity: 1}).addTo(map).bindTooltip(sig.name); }
+S.schools.forEach(sc => L.circleMarker(sc.latlon, {radius: 7, color: "#1d1d1b", weight: 2, fillColor: "#e8a317", fillOpacity: 1}).addTo(map).bindTooltip(sc.name));
+let selected = TOP.id;
+function drawMap(){
+  layer.clearLayers();
+  const mx = Math.max(...SEG.map(s => s.windows[win].excess_risk)) || 1;
+  SEG.forEach(s => {
+    const w = s.windows[win];
+    const pl = L.polyline(s.geometry, {color: ramp(w.excess_risk / mx), weight: 5 + 12 * s.demand, opacity: s.id === selected ? 1 : .9, lineCap: "butt"});
+    pl.on("click", () => { selected = s.id; segCard(); drawMap(); drawProfile(); });
+    pl.bindTooltip(`${fmt(s.start_m)}-${fmt(s.end_m)} m · gap ${w.gap} km/h · rank ${s.rank}`);
+    layer.addLayer(pl);
+    if (s.id === selected) layer.addLayer(L.polyline(s.geometry, {color: "#1d1d1b", weight: 2, dashArray: "4 4"}));
+  });
+}
+const CONFLICT = {pedestrian_mix: "people cross and walk here", side_impact_junction: "junction, side impacts", head_on_undivided: "occasional crossers", divided_no_roadside: "no roadside activity"};
+function segCard(){
+  const s = SEG.find(x => x.id === selected);
+  const rows = WK.map(k => { const w = s.windows[k]; return `<tr><td>${S.windows[k].label}</td><td>${w.v}</td><td>${w.v_safe}</td><td><b style="color:${w.gap > 20 ? "var(--rust)" : "inherit"}">${w.gap}</b></td><td>${Math.round(100 * w.p_death_if_hit)}%</td></tr>`; }).join("");
+  document.getElementById("segcard").innerHTML =
+    `<h3>${fmt(s.start_m)}-${fmt(s.end_m)} m <span class="muted" style="font:400 14px system-ui">rank ${s.rank} of ${SEG.length}</span></h3>
+     <div class="muted" style="margin-bottom:8px">${CONFLICT[s.conflict]}${s.junction ? " · " + s.junction : ""}${s.signal ? " · signal" : ""}</div>
+     <div class="row"><span>Crossing demand (0-1)</span><b>${s.demand}</b></div>
+     <div class="row"><span>School pull (0-1)</span><b>${s.school_pull}</b></div>
+     <div class="row"><span>Detour to signal and back</span><b>${s.signal ? "at signal" : fmt(s.detour_m) + " m"}</b></div>
+     <div class="row"><span>Risk index (0-100)</span><b>${s.risk_index}</b></div>
+     <table style="margin-top:10px"><tr><th>window</th><th>traffic</th><th>survivable</th><th>gap</th><th>death if hit</th></tr>${rows}</table>
+     <div class="muted" style="font-size:12px;margin-top:6px">km/h. Traffic speed: ${s.windows.night.v_source}.</div>`;
+}
+
+// ---------- profile
+function drawProfile(){
+  const svg = document.getElementById("profile"), W = 1000, x0 = 50, x1 = 980, y0 = 20, y1 = 210, b0 = 245, b1 = 300;
+  const X = m => x0 + (x1 - x0) * m / LEN, Y = v => y1 - (y1 - y0) * v / 100;
+  let h = "";
+  [0, 20, 40, 60, 80, 100].forEach(v => { h += `<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2dccd"/><text x="${x0 - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#6b6a64">${v}</text>`; });
+  h += `<text x="${x0}" y="12" font-size="11" fill="#6b6a64">km/h</text>`;
+  // posted limit
+  h += `<line x1="${x0}" x2="${x1}" y1="${Y(S.posted_limit)}" y2="${Y(S.posted_limit)}" stroke="#3b6e8f" stroke-dasharray="6 4"/><text x="${x1}" y="${Y(S.posted_limit) - 5}" text-anchor="end" font-size="11" fill="#3b6e8f">posted ${S.posted_limit}</text>`;
+  SEG.forEach(s => { const w = s.windows[win];
+    if (w.v > w.v_safe) h += `<rect x="${X(s.start_m)}" y="${Y(w.v)}" width="${X(s.end_m) - X(s.start_m)}" height="${Y(w.v_safe) - Y(w.v)}" fill="#c2410c" opacity=".22"/>`;
+    h += `<line x1="${X(s.start_m)}" x2="${X(s.end_m)}" y1="${Y(w.v)}" y2="${Y(w.v)}" stroke="#1d1d1b" stroke-width="3"/>`;
+    h += `<line x1="${X(s.start_m)}" x2="${X(s.end_m)}" y1="${Y(w.v_safe)}" y2="${Y(w.v_safe)}" stroke="#0f766e" stroke-width="3"/>`;
+    const bh = (b1 - b0) * s.demand;
+    h += `<rect x="${X(s.start_m) + 1}" y="${b1 - bh}" width="${X(s.end_m) - X(s.start_m) - 2}" height="${bh}" fill="${s.id === selected ? "#1d1d1b" : "#e8a317"}"><title>${fmt(s.start_m)}-${fmt(s.end_m)} m demand ${s.demand}</title></rect>`;
+  });
+  h += `<text x="${x0}" y="${b0 - 6}" font-size="11" fill="#6b6a64">crossing demand</text><line x1="${x0}" x2="${x1}" y1="${b1}" y2="${b1}" stroke="#1d1d1b"/>`;
+  [0, 250, 500, 750, 1000, 1250, 1500].filter(m => m <= LEN).forEach(m => h += `<text x="${X(m)}" y="${b1 + 16}" text-anchor="middle" font-size="11" fill="#6b6a64">${m} m</text>`);
+  if (sig) h += `<line x1="${X(sig.chainage)}" x2="${X(sig.chainage)}" y1="${y0}" y2="${b1}" stroke="#0f766e" stroke-dasharray="3 3"/><text x="${X(sig.chainage) + 4}" y="${y0 + 10}" font-size="11" fill="#0f766e">signal</text>`;
+  S.junctions.filter(j => (!sig || Math.abs(j.chainage - sig.chainage) > 30) && j.name !== "residential").forEach(j => h += `<text x="${X(j.chainage)}" y="${y0 + 24}" font-size="10" fill="#6b6a64" text-anchor="middle">${j.name.split(" ")[0]} jn</text>`);
+  h += `<g font-size="12"><rect x="${x0 + 10}" y="${y1 + 10}" width="14" height="4" fill="#1d1d1b"/><text x="${x0 + 30}" y="${y1 + 16}">traffic speed</text>
+        <rect x="${x0 + 140}" y="${y1 + 10}" width="14" height="4" fill="#0f766e"/><text x="${x0 + 160}" y="${y1 + 16}">survivable speed</text>
+        <rect x="${x0 + 290}" y="${y1 + 6}" width="14" height="12" fill="#c2410c" opacity=".3"/><text x="${x0 + 310}" y="${y1 + 16}">the gap</text></g>`;
+  svg.innerHTML = h;
+}
+
+// ---------- heatmap
+function drawHeat(){
+  const svg = document.getElementById("heat"), x0 = 170, x1 = 980, y0 = 10, rh = 34;
+  const mx = Math.max(...SEG.flatMap(s => WK.map(k => s.windows[k].excess_risk))) || 1;
+  const cw = (x1 - x0) / SEG.length; let h = "";
+  WK.forEach((k, i) => { h += `<text x="${x0 - 10}" y="${y0 + i * rh + rh / 2 + 4}" text-anchor="end" font-size="12">${S.windows[k].label}</text>`;
+    SEG.forEach((s, j) => { const w = s.windows[k];
+      h += `<rect x="${x0 + j * cw}" y="${y0 + i * rh}" width="${cw - 1}" height="${rh - 2}" fill="${ramp(w.excess_risk / mx)}" data-t="${S.windows[k].label}<br>${fmt(s.start_m)}-${fmt(s.end_m)} m<br>traffic ${w.v} vs survivable ${w.v_safe} km/h<br>exposure ${w.exposure}"/>`; }); });
+  [0, 500, 1000, 1500].filter(m => m <= LEN).forEach(m => h += `<text x="${x0 + (x1 - x0) * m / LEN}" y="${y0 + WK.length * rh + 16}" font-size="11" fill="#6b6a64" text-anchor="middle">${m} m</text>`);
+  if (sig) { const xs = x0 + (x1 - x0) * sig.chainage / LEN; h += `<line x1="${xs}" x2="${xs}" y1="${y0}" y2="${y0 + WK.length * rh}" stroke="#0f766e" stroke-width="2"/>`; }
+  svg.innerHTML = h;
+  svg.querySelectorAll("rect").forEach(r => { r.onmousemove = e => showTip(e, r.dataset.t); r.onmouseleave = hideTip; });
+}
+
+// ---------- insights
+document.getElementById("insights").innerHTML = D.insights.map(i => `<div class="ins"><b>${i.k}</b>${i.v}</div>`).join("");
+
+// ---------- simulator
+const cluster = SEG.filter(s => s.risk_index >= 40).map(s => s.id);
+const cs = Math.min(...cluster.map(i => SEG[i].start_m)), ce = Math.max(...cluster.map(i => SEG[i].end_m));
+document.getElementById("capStretch").textContent = `${fmt(cs)}-${fmt(ce)} m`;
+document.getElementById("xPos").max = Math.round(LEN);
+document.getElementById("xPos").value = Math.round(TOP.mid_m / 25) * 25;
+function dailyRisk(cap, xAt, nightSig){
+  let tot = 0;
+  SEG.forEach(s => WK.forEach(k => { const w = s.windows[k];
+    let v = w.v; if (s.start_m >= cs && s.end_m <= ce) v = Math.min(v, cap);
+    let prot = 0;
+    const night = k === "night";
+    if (s.signal) prot = night ? (nightSig ? P.signal.protected_share_day : P.signal.protected_share_night) : P.signal.protected_share_day;
+    if (xAt !== null && Math.abs(s.mid_m - xAt) <= P.signal.influence_m) prot = Math.max(prot, night ? (nightSig ? P.signal.protected_share_day : P.signal.protected_share_night) : P.signal.protected_share_day);
+    tot += Math.max(0, pd(v) * (1 - prot) - pd(w.v_safe)) * w.exposure * hrs(k); }));
+  return tot;
+}
+const base = dailyRisk(999, null, false);
+function sim(){
+  const cap = +document.getElementById("cap").value, add = document.getElementById("addX").checked, xAt = +document.getElementById("xPos").value, ns = document.getElementById("nightSig").checked;
+  document.getElementById("capVal").textContent = cap >= 80 ? "no cap" : cap; document.getElementById("xAt").textContent = xAt;
+  const r = dailyRisk(cap >= 80 ? 999 : cap, add ? xAt : null, ns), ch = (r - base) / base;
+  document.getElementById("simOut").textContent = (Math.round(100 * ch) === 0 ? "0%" : (ch < 0 ? "−" : "+") + Math.abs(Math.round(100 * ch)) + "%");
+  document.getElementById("simOut").style.color = ch < -0.05 ? "var(--teal)" : "var(--ink)";
+  document.getElementById("simDetail").textContent = cap < 80 ? `At ${cap} km/h a pedestrian hit has about ${(100 * pd(cap)).toFixed(1)}% chance of dying (power model: ${Math.round(100 * (1 - Math.pow(cap / TOP.windows.night.v, 4)))}% fewer fatal crashes than at the night speed).` : "Move the sliders to test a fix.";
+}
+["cap", "addX", "xPos", "nightSig"].forEach(id => document.getElementById(id).oninput = sim);
+
+// ---------- video & detector
+const V = D.videos;
+document.getElementById("video").innerHTML = V.length ?
+  `<table><tr><th>clip</th><th>window</th><th>minutes</th><th>vehicles/h</th><th>v85</th><th>over ${S.posted_limit}</th><th>crossings/h</th><th>near-misses (PET&lt;1.5 s)</th></tr>` +
+  V.map(v => `<tr><td>${v.video}</td><td>${S.windows[v.window] ? S.windows[v.window].label : v.window}</td><td>${v.duration_min}</td><td>${fmt(v.vehicles_per_hour || 0)}</td><td>${v.v85 ?? "-"}</td><td>${v.share_over_posted != null ? Math.round(100 * v.share_over_posted) + "%" : "-"}</td><td>${v.crossings_per_hour ?? "-"}</td><td>${v.serious_conflicts}</td></tr>`).join("") + "</table>" :
+  `<p class="muted" style="margin:0">Waiting for field video. Once a clip is processed (<code>python -m speedgap.video.analyse</code>), measured speeds replace the provisional ones, and crossings and near-misses (post-encroachment time) show here.</p>`;
+const DT = D.detector;
+document.getElementById("detector").innerHTML = DT ?
+  `<p style="margin-top:0">YOLO11n fine-tuned on the Chennai Traffic Dataset (${DT.train_images} train / ${DT.val_images} held-out images, split by time so near-duplicate frames don't leak). Held-out mAP@50 <b>${DT.map50}</b>, mAP@50-95 <b>${DT.map50_95}</b>.</p><table><tr><th>class</th><th>AP@50</th><th>instances (val)</th></tr>` +
+  DT.per_class.map(c => `<tr><td>${c.name}</td><td>${c.ap50}</td><td>${c.instances ?? ""}</td></tr>`).join("") + "</table>" :
+  `<p class="muted">Detector metrics appear here after training.</p>`;
+
+document.getElementById("foot").innerHTML =
+  `Method: Safe System survivable speeds (30 where people mix with traffic, 50 at junctions, 70 with occasional crossers); pedestrian fatality curve from Rosén &amp; Sander (2009); Nilsson power model for fatal crashes. Crossing demand = homes and schools on opposite sides of the road, weighted by distance (OpenStreetMap + UDISE+). ${prov ? "<b>Traffic speeds are provisional placeholders until the field video is processed.</b>" : ""} Map data © OpenStreetMap contributors (ODbL).`;
+
+drawMap(); segCard(); drawProfile(); drawHeat(); sim();
+</script>
+</body>
+</html>

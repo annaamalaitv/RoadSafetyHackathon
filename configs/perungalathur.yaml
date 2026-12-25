@@ -1,0 +1,51 @@
+# SpeedGap site config: Tambaram Eastern Bypass at Mahathma Gandhi Road / SSM Nagar
+# Anything marked PROVISIONAL is a placeholder until our own field video is processed
+# (python -m speedgap.video.analyse ...). The dashboard shows a badge for it.
+
+site:
+  name: "Tambaram Eastern Bypass, SSM Nagar - Mahathma Gandhi Road"
+  osm_file: data/raw/map.osm
+  road_name: "Tambaram Eastern Bypass Road"
+  udise_file: data/raw/udise_schools_site.csv
+  segment_length_m: 50
+  activity_buffer_m: 300        # how far either side we look for homes / schools
+
+# Things on the ground that OSM does not have yet (field knowledge)
+field_facts:
+  signals:
+    - name: "SSM Nagar signal (Mahathma Gandhi Road)"
+      snap_to_road: "Mahathma Gandhi Road"   # placed where this road meets the bypass
+      added: "after years of residents asking"  # wording used in the story, not in maths
+
+# Time windows. Survivable speeds follow Safe System thresholds; exposure is a
+# relative weight for how many people are on foot / crossing in that window.
+time_windows:
+  school_am:  {label: "School morning 7:30-9:00",  hours: [7.5, 9.0],  ped_exposure: 1.00, children: true}
+  daytime:    {label: "Daytime 9:00-15:30",         hours: [9.0, 15.5], ped_exposure: 0.35, children: false}
+  school_pm:  {label: "School evening 15:30-17:00", hours: [15.5, 17.0],ped_exposure: 0.85, children: true}
+  evening:    {label: "Evening 17:00-21:00",        hours: [17.0, 21.0],ped_exposure: 0.55, children: false}
+  night:      {label: "Night 21:00-6:00",           hours: [21.0, 30.0],ped_exposure: 0.12, children: false}
+
+# PROVISIONAL operating speeds (km/h, 85th percentile) by window until video speeds exist.
+# Values chosen conservatively from the road's form (3+3 lanes, divided, straight) and what
+# residents describe (fast and rash at night). Replace with measured values.
+provisional_invited_speed:
+  school_am: 45
+  daytime: 60
+  school_pm: 50
+  evening: 55
+  night: 75
+
+posted_limit_kmh: 40   # from OSM maxspeed tag on the bypass
+
+safe_system:            # survivable impact speeds (km/h)
+  pedestrian_mix: 30
+  side_impact_junction: 50
+  head_on_undivided: 70
+  divided_no_roadside: 100
+
+signal:
+  # share of pedestrian crossings that happen inside a protected (red-for-traffic) phase
+  protected_share_day: 0.85
+  protected_share_night: 0.40   # PROVISIONAL: residents report rash driving at night; measure red-light running
+  influence_m: 75               # crossings within this distance of the signal count as served by it

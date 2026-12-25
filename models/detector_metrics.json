@@ -1,0 +1,49 @@
+{
+ "model": "YOLO11n fine-tuned (4 epochs: 1 full + 3 frozen-backbone SGD), 640 px, CPU",
+ "train_images": 1575,
+ "val_images": 280,
+ "split": "last 15% of each drive sequence held out (by time)",
+ "map50": 0.689,
+ "map50_95": 0.469,
+ "precision": 0.677,
+ "recall": 0.641,
+ "per_class": [
+  {
+   "name": "bicycle",
+   "ap50": 0.452,
+   "ap50_95": 0.196,
+   "instances": 75
+  },
+  {
+   "name": "two_wheeler",
+   "ap50": 0.666,
+   "ap50_95": 0.366,
+   "instances": 583
+  },
+  {
+   "name": "car",
+   "ap50": 0.832,
+   "ap50_95": 0.656,
+   "instances": 294
+  },
+  {
+   "name": "bus",
+   "ap50": 0.605,
+   "ap50_95": 0.444,
+   "instances": 90
+  },
+  {
+   "name": "pedestrian",
+   "ap50": 0.789,
+   "ap50_95": 0.525,
+   "instances": 707
+  },
+  {
+   "name": "auto_rickshaw",
+   "ap50": 0.79,
+   "ap50_95": 0.629,
+   "instances": 241
+  }
+ ],
+ "speed_ms_per_image_cpu": 55.2
+}

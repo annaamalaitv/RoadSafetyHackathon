@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+work/
+field/*.mp4
+field/*.MOV
+outputs/video_*/annotated.mp4
+.pytest_cache/
+*.zip
