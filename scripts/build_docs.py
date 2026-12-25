@@ -9,24 +9,18 @@ import sys
 import markdown
 
 CSS = """
-@page { size: A4; margin: 14mm 16mm 14mm 16mm; }
-body { font: 10.3pt/1.42 "Segoe UI", system-ui, sans-serif; color: #1d1d1b; }
-h1 { font: 700 26pt/1.05 Georgia, serif; margin: 0 0 2mm; }
-h1::before { content: "SPEEDGAP"; display: block; font: 800 8.5pt system-ui; letter-spacing: .12em;
-             background: #e8a317; width: max-content; padding: 1px 6px; margin-bottom: 3mm; }
-h3 { font: 400 13pt Georgia, serif; margin: 0 0 3mm; color: #444; }
-h2 { font: 700 12.5pt Georgia, serif; border-bottom: 2px solid #1d1d1b; padding-bottom: 1mm; margin: 5mm 0 2mm;
-     break-after: avoid; }
-p, li { margin: 1.2mm 0; }
-ul, ol { padding-left: 5.5mm; margin: 1mm 0; }
-hr { border: 0; border-top: 1px solid #ddd5c3; margin: 3mm 0; }
-strong { font-weight: 650; }
-em { color: #333; }
-code { font-size: 9.5pt; background: #f3efe5; padding: 0 3px; border-radius: 3px; }
-table { border-collapse: collapse; width: 100%; font-size: 9.6pt; margin: 2mm 0; }
-th, td { border-bottom: 1px solid #ddd5c3; padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
-th { color: #6b6a64; font-weight: 600; }
-img { max-width: 100%; }
+@page { size: A4; margin: 17mm 18mm 17mm 18mm; }
+body { font: 10.2pt/1.42 Georgia, "Times New Roman", "DejaVu Serif", serif; color: #111; text-align: justify; hyphens: auto; }
+h1 { font: 700 15.5pt/1.25 Georgia, serif; text-align: center; margin: 0 6mm 2.5mm; }
+h1 + p { text-align: center; font-style: italic; font-size: 9.6pt; margin: 0 0 3.5mm; }
+h1 + p + p { margin: 0 7mm 4mm; font-size: 9.6pt; border-top: 0.6pt solid #444; border-bottom: 0.6pt solid #444; padding: 2mm 0; }
+h2 { font: 700 11pt Georgia, serif; margin: 3.6mm 0 1.2mm; break-after: avoid; }
+p { margin: 1.2mm 0; } ol, ul { margin: 1mm 0; padding-left: 6mm; } li { margin: 0.6mm 0; }
+sub, sup { font-size: 70%; line-height: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0; }
+th, td { border-bottom: 0.5pt solid #999; padding: 1mm 1.5mm; text-align: left; }
+th { border-top: 0.8pt solid #222; border-bottom: 0.8pt solid #222; }
+code { font: 8.8pt "DejaVu Sans Mono", monospace; }
 """
 
 

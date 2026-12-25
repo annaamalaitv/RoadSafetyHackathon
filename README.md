@@ -1,195 +1,176 @@
 # SpeedGap
 
-**Finding where a road invites a speed its people can't survive, and when.**
+**Locating the gap between operating speed and survivable speed on urban-fringe arterials.**
 
-Road Safety Hackathon 2027 · Theme: **Safer speeds on rural roads and highways** · Site: Tambaram Eastern Bypass at SSM Nagar, Chengalpattu district, Tamil Nadu
+Road Safety Hackathon 2027. Theme: safer speeds on rural roads and highways. Study site: Tambaram Eastern Bypass at SSM Nagar, Chengalpattu district, Tamil Nadu.
 
 ![dashboard](docs/img/dashboard_full.png)
 
-> Demo video: [Google Drive link: DEMO_VIDEO_LINK](DEMO_VIDEO_LINK) (draft also in [`docs/demo_video.mp4`](docs/demo_video.mp4)) · Pitch deck: [`docs/pdf/pitch_deck.pdf`](docs/pdf/pitch_deck.pdf) · Idea submission: [`docs/pdf/idea_submission.pdf`](docs/pdf/idea_submission.pdf) · Dashboard: open [`outputs/dashboard.html`](outputs/dashboard.html) in any browser
+Demo video: [Google Drive link: DEMO_VIDEO_LINK](DEMO_VIDEO_LINK) (draft render: [`docs/demo_video.mp4`](docs/demo_video.mp4)). Pitch deck: [`docs/pdf/pitch_deck.pdf`](docs/pdf/pitch_deck.pdf). Idea submission: [`docs/pdf/idea_submission.pdf`](docs/pdf/idea_submission.pdf). Dashboard: [`outputs/dashboard.html`](outputs/dashboard.html), which opens in any browser without a server.
 
 ---
 
 ## 1. Theme and problem
 
-**Theme:** safer speeds on rural roads and highways.
+The project addresses the theme *safer speeds on rural roads and highways*. Bypasses on the urban fringe of Chennai are built to highway geometry but pass between residential and educational land uses. The Tambaram Eastern Bypass is mapped in OpenStreetMap as two one-way carriageways of three lanes each with a posted limit of 40 km/h. It separates the SSM Nagar apartments from Srimathi Sundaravalli Memorial School and a college campus, so children cross it every school morning, and operating speeds rise after 21:00 when traffic is free-flowing. A signal installed at the Mahathma Gandhi Road junction after several years of resident complaints protects crossings at that point only.
 
-New bypasses around our cities are built like highways: wide, straight and divided. The land on both sides is not highway land. It is houses, schools and shops, and people have to cross. The Tambaram Eastern Bypass is 3 + 3 lanes, divided, with a 40 km/h sign (that is how OpenStreetMap has it tagged). It runs right between the SSM Nagar apartments and the school on the other side. Every school morning children cross it. At night people drive rash on it.
-
-A signal came up at the Mahathma Gandhi Road junction and it fixed a lot. But it came after years of the problem sitting there, and a signal only protects the few metres around it. Nobody measures *where* and *when* a road's speed is higher than what a person can survive. So fixes come late, and in the wrong place.
-
-**The exact problem:** on roads that are built for speed but lived next to, there is no cheap way to find the stretches and hours where traffic speed is above the survivable speed for people crossing. That is why speed control comes only after complaints or deaths.
+**Problem statement.** Pedestrians on such corridors cross traffic whose operating speed exceeds the impact speed they can be expected to survive. No routine, low-cost method locates the segments and times of day at which this speed gap coincides with pedestrian exposure. Countermeasures are therefore installed reactively and often at locations offset from the actual crossing demand.
 
 ## 2. Solution overview
 
-SpeedGap turns a phone video and an OpenStreetMap export into a ranked map of risk along a road, hour by hour. It also lets you test a fix before anyone builds it.
+SpeedGap divides a corridor into 50 m segments and computes, for each segment and each of five time windows, the difference between the 85th-percentile operating speed and the survivable speed, weighted by pedestrian exposure. The inputs are an OpenStreetMap export, the UDISE+ school register, and roadside video or a GPS floating-car log. The outputs are a ranked list of segments, a segment-by-time risk matrix, and a counterfactual module that evaluates a speed cap, an additional signalised crossing, or full night-time signal compliance before construction.
 
-**Who uses it:** the District Road Safety Committee, the city corporation and the Highways Department to decide where to put crossings, humps and signals; traffic police to place enforcement; residents' associations to back a request with numbers instead of only letters.
-
-**What you get**
-- a **risk clock**: every 50 m stretch × five time windows (school morning, daytime, school evening, evening, night)
-- for each stretch: crossing demand, school pull, survivable speed, traffic speed, the gap, the death risk if hit, and the walk to the nearest signal
-- **measured** speeds, crossings and near-misses from roadside video
-- a **what-if** panel: cap the speed on a stretch, add a crossing, make the signal hold at night, and see the change in risk
+The intended users are the District Road Safety Committee, the city corporation and the State Highways Department, which select the location and type of countermeasure; traffic police, who site enforcement; and residents' associations, which can support requests with quantitative evidence.
 
 ## 3. How it works
 
 ```
- phone video ──► YOLO (fine-tuned on Chennai traffic) ──► ByteTrack ──► homography ──► speeds, crossings, PET near-misses ─┐
- phone GPS log ─────────────────────────────────────────────────────────────────────► floating-car speeds per stretch ───┤
-                                                                                                                          ▼
- OpenStreetMap ──► road centreline, 50 m stretches, junctions ─┐                                              gap = traffic speed − survivable speed
- UDISE+ schools ──► schools on each side ──────────────────────┼──► crossing demand ──► Safe System speed ──►  risk = gap × exposure × injury curve
- field facts (signal) ─────────────────────────────────────────┘                                                         │
-                                                                                                                          ▼
-                                                                                   dashboard.html (map, profile, risk clock, what-if)
+ roadside video ─► YOLO11n (fine-tuned, Chennai) ─► ByteTrack ─► homography ─► speeds, crossings, PET ─┐
+ GPS log ──────────────────────────────────────────────────────────────────► floating-car speeds ─────┤
+                                                                                                       ▼
+ OpenStreetMap ─► centreline, 50 m segments, junctions ─┐                                     V85 per segment and window
+ UDISE+ schools ─► schools on each side ────────────────┼─► crossing demand ─► survivable speed ─► risk R
+ field facts (signal) ──────────────────────────────────┘                                              │
+                                                                                                       ▼
+                                                                       dashboard.html (map, profile, risk matrix, counterfactuals)
 ```
 
-**Reading the land** (`speedgap/geo.py`, `speedgap/analyse.py`). The bypass is mapped as two one-way carriageways, so we chain each direction and average them into one centreline. Then we cut it into 50 m stretches. Every building is weighted (an apartment block counts more than a house) and every school gets a weight, with a distance decay of 150 m. We keep left-side and right-side sums apart. **Crossing demand** is √(left × right): you need people on one side *and* a reason to be on the other. **School pull** is the same idea, with the school on one side and homes on the other.
+**Corridor geometry** (`speedgap/geo.py`). The two one-way carriageways are chained, resampled at 5 m and averaged into a single centreline, which is cut into 50 m segments. Each building and school is projected onto the centreline to obtain its chainage, its perpendicular distance and its side (the sign of a cross product).
 
-**Survivable speed** (Safe System thresholds). 30 km/h where people mix with traffic (demand ≥ 0.2), 50 km/h at junctions, 70 km/h with occasional crossers, 100 km/h with nothing on the roadside. In the school windows, stretches with school pull ≥ 0.25 drop to 30.
+**Crossing demand** (`speedgap/analyse.py`). For segment *i*, W<sub>L</sub> and W<sub>R</sub> are the sums of building weights (apartment block 12, house 1) and school weights (60) within 300 m on each side, each multiplied by exp(−d/150 m). Demand is D<sub>i</sub> = √(W<sub>L</sub> W<sub>R</sub>), normalised to the corridor maximum. School pull applies the same form with the school on one side and dwellings on the other.
 
-**Traffic speed.** It comes from video (`speedgap/video/analyse.py`) or a GPS drive (`speedgap/drive.py`). Until we have field data for a stretch and window, the config holds provisional values, and the dashboard shows a badge for that.
+**Survivable speed.** Following Safe System thresholds (ITF, 2016), V<sub>s</sub> is 30 km/h where D ≥ 0.20, 50 km/h at junctions, 70 km/h where 0.05 ≤ D < 0.20, and 100 km/h otherwise. In the two school windows, segments with school pull ≥ 0.25 are set to 30 km/h.
 
-**Risk.** For each stretch and window: death risk if hit at the traffic speed (Rosén & Sander, 2009), minus the same at the survivable speed, times exposure (people on foot in that window × demand). Inside the signal's reach, crossings in a protected phase are taken off (85% by day; at night it is a parameter, because people jump the red). The day total ranks the stretches.
+**Risk.** R<sub>i</sub> = Σ<sub>t</sub> h<sub>t</sub> E<sub>i,t</sub> [P(V<sub>85,i,t</sub>) − P(V<sub>s,i</sub>)], with P(v) = 1 / (1 + e<sup>6.9 − 0.090v</sup>) (Rosén and Sander, 2009), h<sub>t</sub> the window duration and E<sub>i,t</sub> the exposure (demand × the relative share of pedestrians in the window). Within 75 m of the signal, crossings in a protected phase are removed: 85% by day, and a provisional 40% at night. R is scaled so the highest segment scores 100.
 
-**Video** (`speedgap/video/analyse.py`):
-1. A **YOLO11n detector fine-tuned on the Chennai Traffic Dataset**, with 6 classes: bicycle, two-wheeler, car, bus, pedestrian, auto.
-2. **ByteTrack** for track IDs.
-3. A **homography** from 4+ points marked on the road (lane width, kerb, markings) to metres.
-4. **Speed** = Theil–Sen slope of distance against time along each track, so a few bad boxes don't spoil it.
-5. **Crossing** = a pedestrian track that covers more than 60% of the carriageway width.
-6. **Near-miss** = post-encroachment time (PET) between a pedestrian and a vehicle in the same 2 m × 2 m patch. Under 1.5 s counts as serious.
+**Video measurement** (`speedgap/video/analyse.py`):
+1. A YOLO11n detector fine-tuned on the Chennai Traffic Dataset (six classes: bicycle, two-wheeler, car, bus, pedestrian, auto-rickshaw) finds road users.
+2. ByteTrack assigns persistent track identities.
+3. A homography estimated from four or more surveyed road points converts each track's ground-contact point to metres.
+4. Vehicle speed is the Theil–Sen slope of longitudinal position against time.
+5. A pedestrian track spanning more than 60% of the carriageway width counts as a crossing.
+6. Post-encroachment time (PET) is computed on a 2 m × 2 m grid between pedestrian and vehicle occupancy, and PET below 1.5 s counts as a serious conflict.
+7. Persons whose ground point lies within a two-wheeler, bicycle or auto-rickshaw box are classified as riders and excluded, because the dataset labels riders as pedestrians.
+
+**Floating-car speeds** (`speedgap/drive.py`). GPX points within 25 m of the centreline are assigned to segments; each pass yields distance over time, and the 85th percentile (three or more passes) or the median is recorded per segment and window.
 
 ## 4. Setup and run
 
-Python 3.10+. A GPU is not needed.
+Python 3.10 or later; no GPU is required.
 
 ```bash
-git clone https://github.com/<you>/roadsafetyhackathon.git
-cd roadsafetyhackathon
+git clone https://github.com/annaamalaitv/RoadSafetyHackathon.git
+cd RoadSafetyHackathon
 pip install -r requirements.txt
 
-# 1. site model on the bundled OSM export -> data/processed/site_analysis.json
-python -m speedgap.analyse --config configs/perungalathur.yaml
-
-# 2. dashboard -> outputs/dashboard.html (open in a browser)
-python -m speedgap.dashboard
-
-# 3. tests
-python -m pytest -q
+python -m speedgap.analyse --config configs/perungalathur.yaml   # site model -> data/processed/site_analysis.json
+python -m speedgap.dashboard                                     # -> outputs/dashboard.html
+python -m pytest -q                                              # 7 tests
 ```
 
-**Field video** (one clip per time window):
+Field video, one clip per time window (calibration procedure in [`docs/field_guide.md`](docs/field_guide.md)):
+
 ```bash
-# mark 4+ road points in the first frame and save configs/calib_<spot>.json (see docs/field_guide.md)
+python scripts/calibrate.py --video field/ssm_signal_am.mp4 --out configs/calib_ssm_signal.json --segment 15
 python -m speedgap.video.analyse --video field/ssm_signal_am.mp4 --calib configs/calib_ssm_signal.json \
        --window school_am --out outputs/video_ssm_am --render
-python -m speedgap.analyse && python -m speedgap.dashboard      # measured speeds now replace provisional ones
+python -m speedgap.analyse && python -m speedgap.dashboard      # measured V85 replaces provisional values
 ```
 
-**GPS drive:** log a GPX at 1 Hz while driving with the traffic:
-```bash
-python -m speedgap.drive --gpx field/drive_night.gpx
-```
+GPS floating-car log: `python -m speedgap.drive --gpx field/drive_night.gpx`.
 
-**Retrain the detector** on the Chennai Traffic Dataset:
-```bash
-python scripts/train_detector.py --images <train dir> --labels <labels dir> --epochs 30
-```
+Detector retraining: `python scripts/train_detector.py --images <train dir> --labels <labels dir> --epochs 30`.
 
-**Rebuild the documents:** `python scripts/snap_dashboard.py && python scripts/build_deck.py && python scripts/build_docs.py docs/idea_submission.md`
+Document rebuild: `python scripts/snap_dashboard.py && python scripts/build_deck.py && python scripts/build_docs.py docs/idea_submission.md`.
 
-**A new site:** export the area from openstreetmap.org, copy `configs/perungalathur.yaml`, change `osm_file` and `road_name`, and add any signals OSM doesn't have under `field_facts`.
+New site: export the area from openstreetmap.org, copy `configs/perungalathur.yaml`, set `osm_file` and `road_name`, and list any signals absent from OSM under `field_facts`.
 
 ## 5. Data and components
 
-| Data | Use | Source / licence |
+| Data | Use | Source and licence |
 |---|---|---|
-| OpenStreetMap export of the site (`data/raw/map.osm`) | road, junctions, buildings, schools | © OpenStreetMap contributors, ODbL |
-| UDISE+ basic details of schools (filtered to the site, `data/raw/udise_schools_site.csv`) | school locations | Ministry of Education via India Data Portal, Open Government Licence India |
-| Chennai Traffic Dataset (1,855 labelled frames, 6 classes) | detector fine-tuning | [Zenodo record 21545806](https://zenodo.org/records/21545806). Not redistributed here; download it from Zenodo |
-| Field video and GPS from the SSM Nagar signal | measured speeds, crossings, near-misses | our own |
-| Tamil Nadu Road Accident Analysis 2023 | evidence | TN State Transport Authority |
+| OpenStreetMap export, 1.6 km × 0.9 km (`data/raw/map.osm`) | centreline, junctions, 188 buildings, schools | © OpenStreetMap contributors, ODbL |
+| UDISE+ basic details of schools, filtered to the site (`data/raw/udise_schools_site.csv`) | school locations | Ministry of Education via India Data Portal, Government Open Data Licence India |
+| Chennai Traffic Dataset, 1,855 labelled frames, six classes | detector fine-tuning | [Zenodo record 21545806](https://zenodo.org/records/21545806); not redistributed |
+| Tamil Nadu Road Accident Analysis 2023 | evidence | Tamil Nadu State Transport Authority |
+| Field video and GPS at the SSM Nagar signal | measured V85, crossings, conflicts | own collection (pending) |
 
-| Component | Choice |
+| Component | Implementation |
 |---|---|
-| Detector | Ultralytics YOLO11n, fine-tuned (`models/speedgap_chennai_yolo11n.pt`) |
-| Tracker | ByteTrack (built into Ultralytics) |
-| Geometry | NumPy, SciPy, own OSM reader (no GDAL needed) |
-| Injury models | Rosén & Sander (2009) pedestrian fatality curve; Nilsson power model |
-| Dashboard | single HTML file with Leaflet inlined, so it works offline (OSM tiles load when online) |
+| Detector | Ultralytics YOLO11n, fine-tuned (`models/speedgap_chennai_yolo11n.pt`, 5.4 MB) |
+| Tracker | ByteTrack (Ultralytics) |
+| Geometry | NumPy, SciPy and a dependency-free OSM reader |
+| Injury models | Rosén and Sander (2009) fatality curve; Nilsson (2004) power model |
+| Dashboard | single HTML file with Leaflet embedded; OSM tiles load when online |
 
-**Cost:** ₹0 in software. Hardware is a phone and a laptop.
+The software cost is zero. The required equipment is a smartphone and a laptop.
 
 ## 6. Results
 
-### Site model: Tambaram Eastern Bypass, 1,570 m inside the export, 31 stretches
+### 6.1 Site model
 
-- **The signal sits off the desire line.** Crossing demand peaks at **750–800 m**, where SSM Nagar's apartment blocks face the school campus. That is about **120 m east of the signal**. Only **26%** of the stretch's crossing demand falls inside the signal's reach (±75 m). From the top stretch, a legal crossing is a **~240 m** walk to the signal and back, about 4 minutes for a child.
-- **Night has the widest gap.** On the top stretch the survivable speed is 30 km/h. At a night speed of 75 km/h (provisional), a pedestrian hit has about a **46%** chance of dying, against **1.5%** at 30.
-- **What-if:** capping the top stretch (500–1,050 m) at 40 km/h and making the signal hold at night cuts the modelled daily pedestrian death risk by about **three quarters** (see the dashboard).
-- Stretches inside the Air Force Station land (0–400 m) have no roadside activity. SpeedGap leaves them alone instead of crying wolf.
+The site model covers 1,570 m of the corridor in 31 segments. Its four findings are listed below.
 
-### Detector (held-out frames, split by time so near-duplicate frames don't leak)
+1. **Location of peak risk.** Crossing demand and risk peak in the segment 750 to 800 m along the corridor, where the SSM Nagar apartment blocks face the school campus. This segment is approximately 120 m from the signal at 656 m. Only 26% of the corridor's crossing demand lies within the signal's 75 m area of influence. A pedestrian at the peak segment who uses the signal walks an additional 238 m.
+2. **Night-time gap.** At the peak segment the survivable speed is 30 km/h. At the provisional night-time V<sub>85</sub> of 75 km/h, P = 0.46, against 0.015 at 30 km/h.
+3. **Counterfactual.** A 40 km/h cap on the segments with a risk index of 40 or more (500 to 1,050 m), combined with full night-time signal compliance, reduces modelled daily risk by 74%.
+4. **Low-risk control.** Segments adjoining the Air Force Station land (0 to 400 m) have no roadside activity and receive the lowest scores.
 
-| class | AP@50 | AP@50-95 | instances (held-out) |
+### 6.2 Detector
+
+Evaluated on 280 held-out frames. The split is temporal: the final 15% of each drive sequence is held out, to prevent leakage between near-identical consecutive frames.
+
+| Class | AP@50 | AP@50-95 | Held-out instances |
 |---|---|---|---|
 | bicycle | 0.452 | 0.196 | 75 |
-| two wheeler | 0.666 | 0.366 | 583 |
+| two-wheeler | 0.666 | 0.366 | 583 |
 | car | 0.832 | 0.656 | 294 |
 | bus | 0.605 | 0.444 | 90 |
 | pedestrian | 0.789 | 0.525 | 707 |
-| auto rickshaw | 0.79 | 0.629 | 241 |
+| auto-rickshaw | 0.790 | 0.629 | 241 |
 | **all** | **0.689** | **0.469** | precision 0.677, recall 0.641 |
 
-YOLO11n, 1575 train / 280 held-out frames, 640 px, trained on a 2-core CPU (one full epoch, then three with the backbone frozen). Inference is about 55.2 ms a frame on CPU, so a 15-minute clip at 15 fps takes roughly 12 minutes on a laptop.
-Pedestrians (0.79) and autos (0.79) are the strongest classes. Bicycles are weakest (0.45, only 75 examples). More epochs on a GPU should lift all of them.
+The model was trained on a two-core CPU: one full epoch, followed by three epochs with the first ten layers frozen (SGD, learning rate 0.004, 640 px). Validation mAP@50 rose from 0.577 to 0.689 and plateaued at 0.683 in the next epoch. Inference takes approximately 55 ms per frame on CPU. Bicycle performance is limited by the small number of training instances (569).
 
 ![detections](docs/img/detections.png)
 
-### Speed and near-miss maths
+### 6.3 Measurement functions
 
-`tests/test_core.py`:
-- synthetic tracks with known speeds come back within **2%** (clean) and **±6 km/h** (with ±0.3 m jitter)
-- a scripted pedestrian–car pass gives the right PET
-- a synthetic GPS drive at 60 km/h comes back at 60 ± 2 km/h on every stretch
+`tests/test_core.py` contains seven tests with known answers:
 
-### Field video
+- synthetic tracks recover a known speed within 2%, and within ±6 km/h under ±0.3 m positional noise;
+- a scripted pedestrian–vehicle interaction yields the expected PET and a serious conflict;
+- a synthetic 60 km/h GPS drive is recovered at 60 ± 2 km/h on every segment;
+- the injury functions reproduce their published values;
+- the site model runs on the real OSM export;
+- the rider filter removes riders and retains pedestrians.
 
-Not yet collected. The video module (`speedgap/video/analyse.py`) and the GPS module (`speedgap/drive.py`) are built and tested on synthetic data with known answers, and on an end-to-end smoke run. The next step is filming at the SSM Nagar signal in the school morning and at night. Until then, the traffic speeds in the site model are **provisional** and are marked as such everywhere (config, dashboard badge, deck). See [`docs/field_guide.md`](docs/field_guide.md) for how to shoot and process the clips.
+### 6.4 Field measurement
 
-### Where it fails, honestly
+Field video and GPS data have not yet been collected. The video and GPS modules are verified on synthetic data and in an end-to-end smoke run. Until field data are processed, the operating speeds in the site model are provisional (45, 60, 50, 55 and 75 km/h for the five windows), and the configuration, the dashboard and the deck label them as such.
 
-- **Speeds are provisional** until field video or GPS covers a stretch and window. The ranking of stretches depends mostly on the land (demand, school pull), but the size of the gap depends on speed.
-- **Building weights are a proxy** for how many people live there. OSM doesn't hold floor counts or unit counts.
-- **Monocular speed** needs a decent calibration. With 4 points about 20 m apart, expect ±10% at the far end of the frame.
-- **Night video:** the detector was trained on daytime frames, so recall drops in the dark, and that is exactly when the gap is widest. A night model is on the roadmap.
-- **No truck class:** the Chennai dataset has no truck label, so lorries are missed and their speeds aren't counted. A COCO "truck" pass or a few hundred labelled lorry frames would fix it.
-- **Riders vs walkers:** the dataset labels riders as "pedestrian". We drop any person whose feet sit inside a two-wheeler, bicycle or auto box, so riders aren't counted as crossings or near-misses (tested in `tests/test_core.py`).
-- **No crash points:** iRAD data isn't public, so we can't yet check the ranking against where people were actually hit.
-- **Unmapped facts:** the signal at Mahathma Gandhi Road isn't in OSM. We add field facts in the config, and we will add it to OSM itself.
+### 6.5 Limitations
+
+- Building weights approximate occupancy because OSM does not record dwelling units.
+- Thresholds and protected-phase shares are stated parameters, calibrated by field data.
+- The fatality curve derives from adult cases and underestimates risk to children.
+- Monocular speed estimates carry approximately ±10% error at the far edge of the calibrated area.
+- Night-time detection is untested because the training frames are daytime.
+- The dataset has no truck class.
+- Point-level crash records (iRAD) are not public, so the ranking cannot yet be validated against crash locations.
+- The signal at Mahathma Gandhi Road is absent from OSM and is entered as a field fact.
 
 ## 7. Demo and pitch links
 
-- Demo video (2 min): [Google Drive link: DEMO_VIDEO_LINK](DEMO_VIDEO_LINK) · draft render in [`docs/demo_video.mp4`](docs/demo_video.mp4)
-- Full explainer of the method and code: [`docs/pdf/SpeedGap complete explainer.pdf`](docs/pdf/SpeedGap%20complete%20explainer.pdf)
+- Demo video (2 min): [Google Drive link: DEMO_VIDEO_LINK](DEMO_VIDEO_LINK); draft render in [`docs/demo_video.mp4`](docs/demo_video.mp4)
 - Pitch deck: [`docs/pdf/pitch_deck.pdf`](docs/pdf/pitch_deck.pdf)
-- Idea submission (Card 01): [`docs/pdf/idea_submission.pdf`](docs/pdf/idea_submission.pdf)
+- Idea submission: [`docs/pdf/idea_submission.pdf`](docs/pdf/idea_submission.pdf)
+- Method and code explainer: [`docs/pdf/SpeedGap complete explainer.pdf`](docs/pdf/SpeedGap%20complete%20explainer.pdf)
 
 ## 8. Team
 
-**Team SpeedGap**
-
-| Who | Built |
-|---|---|
-| Annaamalai (B.Arch, IIT Kharagpur; micro-specialisation in AI and Applications) | idea, site model, crossing-demand method, dashboard, field study, detector training, documents |
+Team SpeedGap. Annaamalai (B.Arch, Indian Institute of Technology Kharagpur; micro-specialisation in AI and Applications) developed the concept, the crossing-demand formulation, the site model, the detector training, the video and GPS modules, the dashboard and the submission documents.
 
 ---
 
-### References
-- MoRTH, *Road Accidents in India 2023*.
-- Tamil Nadu State Transport Authority, *Road Accident Analysis in Tamil Nadu 2023 (Final)*.
-- Rosén, E. & Sander, U. (2009). Pedestrian fatality risk as a function of car impact speed. *Accident Analysis & Prevention* 41(3), 536–542.
-- Nilsson, G. (2004). *Traffic safety dimensions and the Power Model to describe the effect of speed on safety*. Lund University.
-- Safe System speed thresholds: ITF/OECD (2016), *Zero Road Deaths and Serious Injuries*.
+**References.** ITF (2016) *Zero Road Deaths and Serious Injuries*, OECD. MoRTH (2024) *Road Accidents in India 2023*. Nilsson, G. (2004) *Traffic Safety Dimensions and the Power Model*, Lund University. Rosén, E. and Sander, U. (2009) *Accident Analysis and Prevention* 41(3), 536–542. TN STA (2024) *Road Accident Analysis in Tamil Nadu 2023*.

@@ -50,6 +50,7 @@ table { border-collapse: collapse; width: 100%; font-size: 26px } td, th { borde
 .vs td:first-child { color: #6b6a64; width: 28% }
 .step { border-left: 6px solid #e8a317; padding: 4px 0 4px 20px; margin-bottom: 26px }
 .step b { font-size: 31px } .step div { font-size: 25px; color: #555 }
+.tight .step { margin-bottom: 14px } .tight .step b { font-size: 26px } .tight .step div { font-size: 21px }
 """
 
 
@@ -67,82 +68,86 @@ def slides(A, DT, V):
     out = []
 
     out.append(f"""<div class="s dark"><span class="tag">SpeedGap</span>
-<h1 style="font-size:80px;margin-top:60px">The road says <em>{n['v']}</em>.<br>The child crossing it survives <em>{n['v_safe']}</em>.</h1>
-<p class="big muted" style="font-size:36px;max-width:1200px">SpeedGap finds where a road invites a speed its people can't survive, and when. It starts with one crossing we know: the Tambaram Eastern Bypass at SSM Nagar.</p>
-<p class="muted" style="font-size:26px;position:absolute;bottom:70px">Novelty · Solution · Stage · Impact · Feasibility · Scale · Team · Roadmap</p>{foot(1)}</div>""")
+<h1 style="font-size:72px;margin-top:60px">Locating the gap between operating speed and survivable speed on urban-fringe arterials</h1>
+<p class="big muted" style="font-size:32px;max-width:1300px">At the highest-ranked segment of the Tambaram Eastern Bypass, the night-time 85th-percentile speed is {n['v']} km/h against a survivable speed of {n['v_safe']} km/h for a crossing pedestrian ({speed_note}).</p>
+<p class="muted" style="font-size:26px;position:absolute;bottom:70px">1 Novelty · 2 Solution · 3 Current stage · 4 Impact · 5 Feasibility · 6 Scalability · 7 Team · 8 Roadmap</p>{foot(1)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">1 · Novelty</span><h2>Everyone catches the violator. We catch the road.</h2>
-<table class="vs"><tr><th></th><th>Usual entries</th><th>SpeedGap</th></tr>
-<tr><td>Question</td><td>Who broke the rule? Where is the pothole?</td><td><b>Where does the road invite a speed people can't survive?</b></td></tr>
-<tr><td>Unit</td><td>one vehicle, one helmet, one crash</td><td>every 50 m of road, and what lives on both sides of it</td></tr>
-<tr><td>Time</td><td>one score per spot</td><td>a <b>risk clock</b>: school morning, day, evening, night</td></tr>
-<tr><td>When it acts</td><td>after the violation or crash</td><td>before the first death, using homes and schools on each side as the warning</td></tr>
-<tr><td>Needs</td><td>cameras on poles, sensors, crash records</td><td>a phone video, an OpenStreetMap export, UDISE+ school list</td></tr></table>
-<p style="margin-top:26px">It reads a road the way a planner reads a street edge: <b>homes on one side and a school on the other means people will cross</b>, whatever the drawings say.</p>{foot(2)}</div>""")
+    out.append(f"""<div class="s"><span class="tag">1 · Novelty</span><h2>The screening variable is the speed–survivability mismatch, resolved by segment and hour</h2>
+<table class="vs" style="font-size:23px"><tr><th></th><th>Current practice</th><th>SpeedGap</th></tr>
+<tr><td>Variable</td><td>violations, crash counts, road-attribute ratings (iRAP)</td><td><b>V<sub>85</sub> − V<sub>s</sub>, weighted by pedestrian exposure</b></td></tr>
+<tr><td>Spatial unit</td><td>junction or blackspot</td><td>50 m segment with the land use on both sides</td></tr>
+<tr><td>Temporal unit</td><td>annual aggregate</td><td>five windows: school AM, daytime, school PM, evening, night</td></tr>
+<tr><td>Timing</td><td>after crashes accumulate</td><td>before fatalities, from bilateral land use</td></tr>
+<tr><td>Inputs</td><td>fixed cameras, sensors, crash records</td><td>phone video or GPS, OSM export, UDISE+ register</td></tr></table>
+<p style="margin-top:16px;font-size:23px">Crossing demand is defined as D = √(W<sub>L</sub>·W<sub>R</sub>), the geometric mean of distance-decayed dwelling and school weights on the two sides; it is zero unless both an origin and a destination exist.</p>{foot(2)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">The place</span><h2>SSM Nagar: homes on one side, school on the other</h2>
+    out.append(f"""<div class="s"><span class="tag">Study site</span><h2>Tambaram Eastern Bypass at Mahathma Gandhi Road, SSM Nagar</h2>
 <div class="cols c21"><div>{img('map.png')}</div><div>
-<ul><li>Tambaram Eastern Bypass: <b>3 + 3 lanes, divided</b>; the sign says <b>{S['posted_limit']} km/h</b>.</li>
-<li>Every school morning children cross from SSM Nagar to the school side.</li>
-<li>At night it turns into a race track.</li>
-<li>A signal came up at Mahathma Gandhi Road. It fixed a lot, but it took years, and it covers only the few metres around it.</li></ul>
-<p class="muted" style="font-size:28px">Chengalpattu district: 3,402 crashes and 936 deaths in 2023, crashes more than doubled since 2021 (TN STA, Road Accident Analysis 2023).</p></div></div>{foot(3)}</div>""")
+<table><tr><th>Attribute</th><th>Value</th></tr>
+<tr><td>Cross-section</td><td>3 + 3 lanes, divided</td></tr>
+<tr><td>Posted limit</td><td>{S['posted_limit']} km/h</td></tr>
+<tr><td>Land use</td><td>SSM Nagar apartments on one side; school and college campus on the other</td></tr>
+<tr><td>Peak exposure</td><td>07:30–09:00, 15:30–17:00 (school days)</td></tr>
+<tr><td>Control</td><td>one signal at {int(sig['chainage'])} m, installed after years of complaints</td></tr></table>
+<p class="muted" style="font-size:24px">Chengalpattu district, 2023: 3,402 crashes, 936 deaths; crashes +110.8% over 2021 (TN STA, 2024).</p></div></div>{foot(3)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">2 · The solution</span><h2>Phone video + map in, ranked risk clock out</h2>
-<div class="cols c2"><div>
-<div class="step"><b>1 · Read the land</b><div>Cut the road into 50 m stretches; weigh homes and schools on each side (OSM + UDISE+). Two-sided pull = crossing demand.</div></div>
-<div class="step"><b>2 · Set the survivable speed</b><div>Safe System: 30 km/h where people mix, 50 at junctions; school windows tighten it.</div></div>
-<div class="step"><b>3 · Measure the real speed</b><div>YOLO fine-tuned on Chennai traffic + ByteTrack + camera calibration: speed per vehicle, crossings, near-misses (PET).</div></div>
-<div class="step"><b>4 · Score and test fixes</b><div>Gap × exposure × injury curve for every stretch and hour. Try a fix on the dashboard before building it.</div></div>
-</div><div>{img('profile.png')}<p class="muted" style="font-size:22px">Black: traffic speed. Green: survivable. Red fill: the gap. Bars: crossing demand. Night window, {speed_note}.</p>
-<p style="font-size:26px"><b>Users:</b> District Road Safety Committee, Tambaram Corporation, Highways Dept., traffic police.</p></div></div>{foot(4)}</div>""")
+    out.append(f"""<div class="s"><span class="tag">2 · Solution</span><h2>Segment risk R = Σ<sub>t</sub> h<sub>t</sub>·E<sub>t</sub>·[P(V<sub>85,t</sub>) − P(V<sub>s</sub>)]</h2>
+<div class="cols c2 tight"><div>
+<div class="step"><b>Exposure</b><div>50 m segments from the OSM centreline; dwelling and school weights within 300 m, decayed by exp(−d/150 m), give D per segment.</div></div>
+<div class="step"><b>Survivable speed V<sub>s</sub></b><div>Safe System thresholds (ITF, 2016): 30 km/h where pedestrians mix, 50 at junctions, 70 with occasional crossing, 100 otherwise.</div></div>
+<div class="step"><b>Operating speed V<sub>85</sub></b><div>YOLO11n fine-tuned on Chennai traffic, ByteTrack, homography to metres, Theil–Sen speed per track; PET for conflicts.</div></div>
+<div class="step"><b>Injury model</b><div>P(v) = 1/(1 + e<sup>6.9−0.090v</sup>) (Rosén and Sander, 2009); counterfactuals recompute R before construction.</div></div>
+</div><div>{img('profile.png')}<p class="muted" style="font-size:22px">Night window. Black: V<sub>85</sub>. Green: V<sub>s</sub>. Red: gap. Bars: crossing demand. {speed_note.capitalize()}.</p>
+<p style="font-size:24px">Users: District Road Safety Committee, Tambaram City Corporation, State Highways Department, traffic police.</p></div></div>{foot(4)}</div>""")
 
     vid_rows = "".join(f"<tr><td>{v['window']}</td><td>{v['duration_min']} min</td><td>{v.get('v85','-')}</td><td>{round(100*v.get('share_over_posted',0))}%</td><td>{v.get('crossings_per_hour','-')}</td><td>{v['serious_conflicts']}</td></tr>" for v in V)
-    out.append(f"""<div class="s"><span class="tag">3 · Current stage</span><h2>A working proof of concept, not slides</h2>
+    out.append(f"""<div class="s"><span class="tag">3 · Current stage</span><h2>All modules of the proof of concept run on real site data and are tested</h2>
 <div class="cols c12"><div>
-<ul style="font-size:26px"><li><b>Site model</b> runs on the real OSM export: {S['n_segments']} stretches over {int(S['road_length_m'])} m.</li>
-<li><b>Detector</b>: YOLO11n fine-tuned on the Chennai Traffic Dataset, {det}.</li>
-<li><b>Video module</b>: tracking, speed, crossings, near-miss PET. Speed maths unit-tested to under 2% error.</li>
-<li><b>GPS drive module</b>: a phone GPX log becomes measured speeds for every stretch.</li>
-<li><b>Dashboard</b>: one HTML file, works offline.</li></ul>
-{('<table><tr><th>window</th><th>clip</th><th>v85</th><th>over 40</th><th>crossings/h</th><th>near-misses</th></tr>' + vid_rows + '</table>') if V else '<p class="muted">Field video module is built and tested; measured speeds at the SSM Nagar signal are the next step (speeds shown are provisional).</p>'}
+<table style="font-size:20px"><tr><th>Module</th><th>Status</th></tr>
+<tr><td>Site model</td><td>{S['n_segments']} segments over {int(S['road_length_m'])} m from the OSM export</td></tr>
+<tr><td>Detector</td><td>YOLO11n, Chennai Traffic Dataset; {det}</td></tr>
+<tr><td>Video module</td><td>tracking, speed, crossings, PET; speed error &lt; 2% on synthetic tracks</td></tr>
+<tr><td>GPS module</td><td>floating-car V<sub>85</sub> per segment from a GPX log</td></tr>
+<tr><td>Dashboard, tests</td><td>single offline HTML file; 7 known-answer tests pass</td></tr></table>
+{('<table><tr><th>window</th><th>clip</th><th>v85</th><th>over 40</th><th>crossings/h</th><th>PET &lt; 1.5 s</th></tr>' + vid_rows + '</table>') if V else '<p class="muted" style="font-size:19px">Field video at the SSM Nagar signal is pending; operating speeds are provisional and labelled as such.</p>'}
 </div><div>{img('detections.png')}</div></div>{foot(5)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">What it found</span><h2>The signal sits {abs(top['mid_m'] - sig['chainage']):.0f} m off the desire line</h2>
-<div class="cols c21"><div>{img('heat.png')}<p class="muted" style="font-size:22px">Risk clock: rows are times of day, columns are 50 m stretches; green line = the signal.</p></div><div>
-<div class="n">{round(100*cov)}%</div><div class="nl">of crossing demand sits within the signal's reach</div><br>
-<div class="n">{int(top['detour_m'])} m</div><div class="nl">walk to the signal and back from the top stretch ({int(top['start_m'])}-{int(top['end_m'])} m)</div><br>
-<div class="n">{round(100*pfat(n['v']))}% → {100*pfat(n['v_safe']):.1f}%</div><div class="nl">death risk if hit at {n['v']} vs {n['v_safe']} km/h (night)</div></div></div>{foot(6)}</div>""")
+    out.append(f"""<div class="s"><span class="tag">Findings</span><h2>Peak risk lies {abs(top['mid_m'] - sig['chainage']):.0f} m from the signal; {round(100*cov)}% of demand is within its reach</h2>
+<div class="cols c21"><div>{img('heat.png')}<p class="muted" style="font-size:22px">Risk matrix: rows are time windows, columns are 50 m segments; green line marks the signal.</p></div><div>
+<div class="n">{round(100*cov)}%</div><div class="nl">of crossing demand within 75 m of the signal</div><br>
+<div class="n">{int(top['detour_m'])} m</div><div class="nl">added walk via the signal from segment {int(top['start_m'])}–{int(top['end_m'])} m</div><br>
+<div class="n">{round(100*pfat(n['v']))}% vs {100*pfat(n['v_safe']):.1f}%</div><div class="nl">P(fatal) at {n['v']} and {n['v_safe']} km/h impact speed</div></div></div>{foot(6)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">4 · Road safety impact</span><h2>Target: survivable speed where people actually cross</h2>
-<div class="cols c2"><div>{img('sim_fix.png')}<p class="muted" style="font-size:22px">What-if on the dashboard: cap the top stretch at 40 km/h and make the signal hold at night.</p></div><div>
-<table><tr><th>We measure</th><th>How</th></tr>
-<tr><td>85th-percentile speed, share over 40</td><td>same video tool, before vs after</td></tr>
-<tr><td>Near-misses per 100 crossings (PET &lt; 1.5 s)</td><td>same camera spot, same hours</td></tr>
-<tr><td>Crossings outside the signal</td><td>tracked pedestrians</td></tr>
-<tr><td>Modelled fatality risk</td><td>Rosén &amp; Sander curve, power model</td></tr></table>
-<p style="font-size:26px">75 → 40 km/h: a pedestrian's chance of dying if hit goes from ~46% to ~4%. These are model numbers to rank fixes, not a count of lives, and we say so.</p></div></div>{foot(7)}</div>""")
+    out.append(f"""<div class="s"><span class="tag">4 · Road safety impact</span><h2>A 40 km/h cap with night-time signal compliance reduces modelled daily risk by 74%</h2>
+<div class="cols c2"><div>{img('sim_fix.png')}<p class="muted" style="font-size:22px">Counterfactual on segments with risk index ≥ 40 (500–1,050 m).</p></div><div>
+<table style="font-size:21px"><tr><th>Indicator</th><th>Instrument</th></tr>
+<tr><td>V<sub>85</sub>; share above 40 km/h</td><td>video module, before and after</td></tr>
+<tr><td>Serious conflicts (PET &lt; 1.5 s) per 100 crossings</td><td>same position and hours</td></tr>
+<tr><td>Crossings outside protected phase</td><td>pedestrian tracks</td></tr>
+<tr><td>Modelled fatality risk</td><td>Rosén and Sander curve; power model (Nilsson, 2004)</td></tr></table>
+<p style="font-size:21px">Reducing impact speed from 75 to 40 km/h lowers P(fatal) from 0.46 to 0.04. These are model estimates for ranking countermeasures, not casualty forecasts.</p></div></div>{foot(7)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">5 · Feasibility and adoption</span><h2>Runs on what a district already has</h2>
+    out.append(f"""<div class="s"><span class="tag">5 · Feasibility and adoption</span><h2>Deployment requires a smartphone, a laptop and open data</h2>
 <div class="cols c3">
-<div class="box"><b>Who deploys</b><p>District Road Safety Committee (Chengalpattu) with Tambaram Corporation and the Highways Department. Police use the ranking to place enforcement.</p></div>
-<div class="box"><b>Cost</b><p>A phone, a free OSM export, a laptop. No new hardware on the road. Existing CCTV can be fed in.</p></div>
-<div class="box"><b>Pilot</b><p>Tambaram Eastern Bypass, SSM Nagar to Perungalathur: video at the signal and the top stretches, before and after one fix.</p></div></div>
-<p style="margin-top:30px">Fixes it points to are cheap too: a raised or signalised crossing where the desire line really is, rumble strips, gateway signs, and a signal that holds at night instead of blinking.</p>{foot(8)}</div>""")
+<div class="box"><b>Deployers</b><p>Chengalpattu District Road Safety Committee, Tambaram City Corporation, State Highways Department; traffic police for siting enforcement.</p></div>
+<div class="box"><b>Cost</b><p>Software and data are free. No roadside hardware is installed; existing CCTV feeds are accepted. A 15-min clip is processed in about 12 min on CPU.</p></div>
+<div class="box"><b>Pilot</b><p>SSM Nagar to Perungalathur: video at the signal and the top-ranked segments, before and after one countermeasure.</p></div></div>
+<p style="margin-top:30px">Indicated countermeasures are low-cost: a raised or signalised crossing on the demand peak, rumble strips, gateway signage, and a signal phase that operates at night.</p>{foot(8)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">6 · Scalability</span><h2>Any road on OpenStreetMap, any city with phones</h2>
-<div class="cols c2"><div><ul>
-<li>Change the config: road name + OSM export. The site model reruns in seconds.</li>
-<li>Next: the other new bypasses and outer ring roads in Chengalpattu, where homes and schools are filling the land next to them.</li>
-<li>Then state highways: in Tamil Nadu they carry 34.5% of road deaths (TN STA 2023).</li>
-<li>The detector already knows Indian traffic: autos, two-wheelers, buses.</li></ul></div>
-<div class="box"><b>What scales and what doesn't</b><p>The map and school layers scale to a whole district. Speed needs video or a GPS drive per corridor, but a single afternoon drive covers tens of km. Crash records aren't needed to rank, but they make validation stronger.</p></div></div>{foot(9)}</div>""")
+    out.append(f"""<div class="s"><span class="tag">6 · Scalability</span><h2>The method transfers to any corridor mapped in OpenStreetMap</h2>
+<div class="cols c2"><div><table>
+<tr><th>Step</th><th>Scope</th></tr>
+<tr><td>Configuration</td><td>road name and OSM export; site model reruns in seconds</td></tr>
+<tr><td>Phase 2</td><td>other bypasses and outer ring roads in Chengalpattu district</td></tr>
+<tr><td>Phase 3</td><td>state highways, which carry 34.5% of road deaths in Tamil Nadu (TN STA, 2024)</td></tr>
+<tr><td>Detector</td><td>already trained on Indian classes: auto-rickshaw, two-wheeler, bus</td></tr></table></div>
+<div class="box"><b>Constraints</b><p>Land-use layers scale to a district at no cost. Operating speed requires video or a GPS drive per corridor; one drive covers tens of kilometres. Crash records are not required for ranking but are required for validation.</p></div></div>{foot(9)}</div>""")
 
-    out.append(f"""<div class="s"><span class="tag">7 · Team · 8 · Roadmap</span><h2>Who we are, and what comes next</h2>
-<div class="cols c2"><div class="box"><b>Team SpeedGap</b><p><b style="display:inline;font-size:26px">Annaamalai</b>, B.Arch at IIT Kharagpur with a micro-specialisation in AI and Applications. Built the site model, the crossing-demand method, the detector and the dashboard; reads streets as an architect and codes the ML.</p></div>
-<div><div class="step"><b>Now</b><div>PoC on the SSM Nagar stretch, field video, provisional → measured speeds.</div></div>
-<div class="step"><b>Next 3 months</b><div>Whole bypass by GPS drive and video, night model, pilot with the Chengalpattu Road Safety Committee.</div></div>
-<div class="step"><b>Support needed</b><div>Access to iRAD crash points and CCTV feeds; a mentor from CoERS; permission to film at two more crossings.</div></div></div></div>{foot(10)}</div>""")
+    out.append(f"""<div class="s"><span class="tag">7 · Team · 8 · Roadmap</span><h2>Team and roadmap</h2>
+<div class="cols c2"><div class="box"><b>Team SpeedGap</b><p><b style="display:inline;font-size:26px">Annaamalai</b>, B.Arch, IIT Kharagpur; micro-specialisation in AI and Applications. Developed the crossing-demand formulation, the site model, the detector, the video and GPS modules and the dashboard.</p></div>
+<div><div class="step"><b>Current</b><div>Proof of concept on the SSM Nagar segment; field video to replace provisional speeds.</div></div>
+<div class="step"><b>Next 3 months</b><div>Full bypass by GPS drive and video, night-time detector validation, pilot with the District Road Safety Committee.</div></div>
+<div class="step"><b>Support required</b><div>Access to iRAD crash locations and CCTV feeds; a CoERS mentor; permission to record at two further crossings.</div></div></div></div>{foot(10)}</div>""")
     return out
 
 
