@@ -1,0 +1,239 @@
+% SpeedGap - Road Safety Hackathon 2027, Card 04 (Pitch Deck)
+% Build: latexmk -pdf -outdir=../docs/pdf pitch_deck.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\graphicspath{{figures/}{../docs/img/}}
+
+% ---- theme: plain, one accent colour ----
+\definecolor{ink}{HTML}{1C1C1C}
+\definecolor{accent}{HTML}{C98A0F}
+\definecolor{muted}{HTML}{666666}
+\definecolor{paper}{HTML}{F7F4EE}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{alerted text}{fg=accent!80!black}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\small$\blacktriangleright$}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.35cm}{\usebeamercolor[fg]{structure}\scriptsize\bfseries\MakeUppercase{\insertsectionhead}}\par
+  \vspace{0.1cm}\insertframetitle\par\vspace{0.1cm}}
+\setbeamertemplate{footline}{%
+  \hspace{0.45cm}{\color{muted}\tiny SpeedGap \textperiodcentered{} Road Safety Hackathon 2027 \textperiodcentered{} Theme: safer speeds on rural roads and highways}%
+  \hfill{\color{muted}\tiny\insertframenumber/\inserttotalframenumber}\hspace{0.45cm}\vspace{0.3cm}}
+\setlength{\leftmargini}{1.1em}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\Vs}{V_{\mathrm{s}}}
+\newcommand{\Ve}{V_{85}}
+\newcommand{\fnote}[1]{{\color{muted}\scriptsize #1}}
+\newcommand{\stat}[2]{{\color{accent!85!black}\fontsize{19}{21}\selectfont\bfseries #1}\\[-0.2ex]{\color{muted}\footnotesize #2}\par\medskip}
+
+\begin{document}
+
+% 1 ---------------------------------------------------------------
+\section{SpeedGap}
+{\setbeamercolor{background canvas}{bg=ink}\setbeamercolor{normal text}{fg=paper}\usebeamercolor[fg]{normal text}
+\begin{frame}[plain]
+\vspace{0.6cm}
+{\color{accent}\scriptsize\bfseries SPEEDGAP}\par\vspace{0.4cm}
+{\fontsize{20}{25}\selectfont\bfseries Locating the gap between operating speed\\and survivable speed on urban-fringe arterials\par}
+\vspace{0.6cm}
+{\color{paper!70!ink}\small At the highest-ranked segment of the Tambaram Eastern Bypass, the night-time\\
+85th-percentile speed is 75\,km/h against a survivable speed of 30\,km/h\\for a crossing pedestrian (provisional speeds until field video is processed).\par}
+\vfill
+{\color{paper!60!ink}\footnotesize 1 Novelty \textperiodcentered{} 2 Solution \textperiodcentered{} 3 Current stage \textperiodcentered{} 4 Impact \textperiodcentered{} 5 Feasibility \textperiodcentered{} 6 Scalability \textperiodcentered{} 7 Team \textperiodcentered{} 8 Roadmap}\par
+\vspace{0.2cm}{\color{paper!60!ink}\scriptsize Team SpeedGap \textperiodcentered{} Annaamalai, B.Arch, IIT Kharagpur \textperiodcentered{} github.com/annaamalaitv/RoadSafetyHackathon}
+\vspace{0.2cm}
+\end{frame}}
+
+% 2 ---------------------------------------------------------------
+\section{1 \textperiodcentered{} Novelty}
+\begin{frame}{The screening variable is the speed--survivability mismatch, resolved by segment and hour}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+ & \textbf{Current practice} & \textbf{SpeedGap} \\
+\midrule
+Variable & violations, crash counts, road-attribute ratings (iRAP) & \alert{$\Ve-\Vs$, weighted by pedestrian exposure} \\
+Spatial unit & junction or blackspot & 50\,m segment with the land use on both sides \\
+Temporal unit & annual aggregate & five windows: school AM, daytime, school PM, evening, night \\
+Timing & after crashes accumulate & before fatalities, from bilateral land use \\
+Inputs & fixed cameras, sensors, crash records & phone video or GPS, OSM export, UDISE+ register \\
+\bottomrule
+\end{tabularx}
+\vspace{0.2cm}
+
+Crossing demand is the geometric mean of distance-decayed dwelling and school weights on the two sides:
+\[ D_i=\sqrt{W_{L,i}\,W_{R,i}},\qquad W_{S,i}=\textstyle\sum_{k\in S} w_k\,e^{-d_{ik}/150\,\mathrm{m}} \]
+\fnote{$D_i=0$ unless both an origin and a destination exist.}
+\end{frame}
+
+% 3 ---------------------------------------------------------------
+\section{Study site}
+\begin{frame}{Tambaram Eastern Bypass at Mahathma Gandhi Road, SSM Nagar}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+\includegraphics[width=\linewidth]{map.png}
+\column{0.39\textwidth}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Cross-section & 3 + 3 lanes, divided \\
+Posted limit & 40\,km/h \\
+Land use & SSM Nagar apartments on one side; school and college campus on the other \\
+Peak exposure & 07:30--09:00, 15:30--17:00 \\
+Control & one signal at 656\,m, installed after years of complaints \\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\fnote{Chengalpattu district, 2023: 3,402 crashes and 936 deaths; crashes +110.8\% over 2021 (TN STA, 2024).}
+\end{columns}
+\end{frame}
+
+% 4 ---------------------------------------------------------------
+\section{2 \textperiodcentered{} Solution}
+\begin{frame}{Segment risk $R_i=\sum_t h_t\,E_{i,t}\,[P(V_{85,i,t})-P(V_{\mathrm{s},i})]$}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\footnotesize
+\textbf{Exposure.} 50\,m segments on the OSM centreline; dwelling and school weights within 300\,m give $D_i$.\par\smallskip
+\textbf{Survivable speed $\Vs$.} Safe System thresholds (ITF, 2016): 30\,km/h where pedestrians mix, 50 at junctions, 70 with occasional crossing, 100 otherwise.\par\smallskip
+\textbf{Operating speed $\Ve$.} YOLO11n fine-tuned on Chennai traffic, ByteTrack, homography to metres, Theil--Sen speed per track; PET for conflicts.\par\smallskip
+\textbf{Injury model.} $P(v)=1/(1+e^{6.9-0.090v})$ (Ros\'en and Sander, 2009). Counterfactuals recompute $R$ before construction.
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{profile.png}
+\fnote{Night window. Black: $\Ve$ (provisional). Green: $\Vs$. Red: gap. Bars: crossing demand.}\par\medskip
+\footnotesize Users: District Road Safety Committee, Tambaram City Corporation, State Highways Department, traffic police.
+\end{columns}
+\end{frame}
+
+% 5 ---------------------------------------------------------------
+\section{3 \textperiodcentered{} Current stage}
+\begin{frame}{All modules of the proof of concept run on real site data and are tested}
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+\textbf{Module} & \textbf{Status} \\
+\midrule
+Site model & 31 segments over 1,570\,m from the OSM export \\
+Detector & YOLO11n, Chennai Traffic Dataset; mAP@50 \textbf{0.689} on 280 held-out frames \\
+Video module & tracking, speed, crossings, PET; speed error $<2\%$ on synthetic tracks \\
+GPS module & floating-car $\Ve$ per segment from a GPX log \\
+Dashboard, tests & single offline HTML file; 7 known-answer tests pass \\
+\bottomrule
+\end{tabularx}
+\vspace{0.2cm}
+
+\fnote{Field video at the SSM Nagar signal is pending; operating speeds are provisional and labelled as such.}
+\column{0.51\textwidth}
+\includegraphics[width=\linewidth]{detections.png}
+\end{columns}
+\end{frame}
+
+% 6 ---------------------------------------------------------------
+\section{Findings}
+\begin{frame}{Peak risk lies 119\,m from the signal; 26\% of demand is within its reach}
+\begin{columns}[T,onlytextwidth]
+\column{0.63\textwidth}
+\includegraphics[width=\linewidth]{heat.png}
+\fnote{Risk matrix: rows are time windows, columns are 50\,m segments; the green line marks the signal.}
+\column{0.33\textwidth}
+\stat{26\%}{of crossing demand within 75\,m of the signal}
+\stat{238\,m}{added walk via the signal from segment 750--800\,m}
+\stat{46\% vs 1.5\%}{$P(\text{fatal})$ at 75 and 30\,km/h impact speed}
+\end{columns}
+\end{frame}
+
+% 7 ---------------------------------------------------------------
+\section{4 \textperiodcentered{} Road safety impact}
+\begin{frame}{A 40\,km/h cap with night-time signal compliance reduces modelled daily risk by 74\%}
+\begin{columns}[T,onlytextwidth]
+\column{0.45\textwidth}
+\includegraphics[width=\linewidth]{sim_fix.png}
+\fnote{Counterfactual on segments with risk index $\geq 40$ (500--1,050\,m).}
+\column{0.52\textwidth}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}Y Y@{}}
+\toprule
+\textbf{Indicator} & \textbf{Instrument} \\
+\midrule
+$\Ve$; share above 40\,km/h & video module, before and after \\
+Serious conflicts (PET $<1.5$\,s) per 100 crossings & same position and hours \\
+Crossings outside protected phase & pedestrian tracks \\
+Modelled fatality risk & Ros\'en--Sander curve; power model (Nilsson, 2004) \\
+\bottomrule
+\end{tabularx}
+\vspace{0.25cm}
+
+\footnotesize Reducing impact speed from 75 to 40\,km/h lowers $P(\text{fatal})$ from 0.46 to 0.04. These are model estimates for ranking countermeasures, not casualty forecasts.
+\end{columns}
+\end{frame}
+
+% 8 ---------------------------------------------------------------
+\section{5 \textperiodcentered{} Feasibility and adoption}
+\begin{frame}{Deployment requires a smartphone, a laptop and open data}
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\begin{block}{Deployers}\footnotesize Chengalpattu District Road Safety Committee, Tambaram City Corporation, State Highways Department; traffic police for siting enforcement.\end{block}
+\column{0.31\textwidth}
+\begin{block}{Cost}\footnotesize Software and data are free. No roadside hardware is installed; existing CCTV feeds are accepted. A 15-min clip is processed in about 12\,min on CPU.\end{block}
+\column{0.31\textwidth}
+\begin{block}{Pilot}\footnotesize SSM Nagar to Perungalathur: video at the signal and the top-ranked segments, before and after one countermeasure.\end{block}
+\end{columns}
+\vspace{0.6cm}
+\small Indicated countermeasures are low-cost: a raised or signalised crossing on the demand peak, rumble strips, gateway signage, and a signal phase that operates at night.
+\end{frame}
+
+% 9 ---------------------------------------------------------------
+\section{6 \textperiodcentered{} Scalability}
+\begin{frame}{The method transfers to any corridor mapped in OpenStreetMap}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+\textbf{Step} & \textbf{Scope} \\
+\midrule
+Configuration & road name and OSM export; the site model reruns in seconds \\
+Phase 2 & other bypasses and outer ring roads in Chengalpattu district \\
+Phase 3 & state highways, which carry 34.5\% of road deaths in Tamil Nadu (TN STA, 2024) \\
+Detector & already trained on Indian classes: auto-rickshaw, two-wheeler, bus \\
+\bottomrule
+\end{tabularx}
+\column{0.41\textwidth}
+\begin{block}{Constraints}\footnotesize Land-use layers scale to a district at no cost. Operating speed requires video or a GPS drive per corridor; one drive covers tens of kilometres. Crash records are not required for ranking but are required for validation.\end{block}
+\end{columns}
+\end{frame}
+
+% 10 --------------------------------------------------------------
+\section{7 \textperiodcentered{} Team \textperiodcentered{} 8 \textperiodcentered{} Roadmap}
+\begin{frame}{Team and roadmap}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+\begin{block}{Team SpeedGap}\footnotesize \textbf{Annaamalai}, B.Arch, IIT Kharagpur; micro-specialisation in AI and Applications. Developed the crossing-demand formulation, the site model, the detector, the video and GPS modules and the dashboard.\end{block}
+\column{0.52\textwidth}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+\textbf{Current} & Proof of concept on the SSM Nagar segment; field video to replace provisional speeds \\
+\textbf{Next 3 months} & Full bypass by GPS drive and video; night-time detector validation; pilot with the District Road Safety Committee \\
+\textbf{Support required} & Access to iRAD crash locations and CCTV feeds; a CoERS mentor; permission to record at two further crossings \\
+\bottomrule
+\end{tabularx}
+\end{columns}
+\end{frame}
+
+\end{document}

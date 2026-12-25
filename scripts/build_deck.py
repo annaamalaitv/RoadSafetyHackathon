@@ -172,7 +172,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "docs/pdf"), exist_ok=True)
     hp = os.path.join(ROOT, "docs/pdf/_deck.html")
     open(hp, "w", encoding="utf-8").write(html)
-    pdf = os.path.join(ROOT, "docs/pdf/pitch_deck.pdf")
+    pdf = os.path.join(ROOT, "docs/pdf/pitch_deck_web.pdf")
     asyncio.run(render(hp, pdf))
     os.remove(hp)
     print(pdf)

@@ -81,7 +81,7 @@ GPS floating-car log: `python -m speedgap.drive --gpx field/drive_night.gpx`.
 
 Detector retraining: `python scripts/train_detector.py --images <train dir> --labels <labels dir> --epochs 30`.
 
-Document rebuild: `python scripts/snap_dashboard.py && python scripts/build_deck.py && python scripts/build_docs.py docs/idea_submission.md`.
+Document rebuild: the idea submission and the pitch deck are typeset in LaTeX from [`latex/`](latex/) (`cd latex && latexmk -pdf -outdir=../docs/pdf idea_submission.tex pitch_deck.tex`). Figures are read from `docs/img/`, which `python scripts/snap_dashboard.py` regenerates from the dashboard.
 
 New site: export the area from openstreetmap.org, copy `configs/perungalathur.yaml`, set `osm_file` and `road_name`, and list any signals absent from OSM under `field_facts`.
 

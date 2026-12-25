@@ -1,0 +1,128 @@
+% SpeedGap - Road Safety Hackathon 2027, Card 01 (Idea Submission)
+% Build: latexmk -pdf -outdir=../docs/pdf idea_submission.tex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=17mm,top=15mm,bottom=16mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../docs/img/}}
+
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1ex plus .3ex}{0.5ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45ex}
+\setlist{nosep,leftmargin=1.4em}
+\pagestyle{plain}
+
+\newcommand{\Vs}{V_{\mathrm{s}}}
+\newcommand{\Veighty}{V_{85}}
+\newcommand{\kmh}{\,km/h}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries SpeedGap: Locating the Gap Between Operating Speed and\\[0.3ex]
+Survivable Speed on Urban-Fringe Arterials}\\[1.2ex]
+{\itshape Road Safety Hackathon 2027, Card 01 (Idea Submission). Team SpeedGap.}\\
+{\itshape Annaamalai, B.Arch, Indian Institute of Technology Kharagpur (micro-specialisation in AI and Applications)}\\[0.6ex]
+\href{https://github.com/annaamalaitv/RoadSafetyHackathon}{\small\texttt{github.com/annaamalaitv/RoadSafetyHackathon}}
+\end{center}
+
+\vspace{-0.6ex}
+\begin{quote}\small
+\textbf{Abstract.} We propose SpeedGap, a screening method that divides a road into 50\,m segments and estimates, for each segment and time window, the difference between the 85th-percentile operating speed of traffic and the impact speed a pedestrian can be expected to survive. Pedestrian exposure is inferred from the residential and educational land use on opposite sides of the carriageway, so that high-risk segments are identified before crash records accumulate. Operating speeds are measured from roadside video using an object detector fine-tuned on Chennai traffic. Applied to the Tambaram Eastern Bypass at SSM Nagar, the method ranks the segment 750--800\,m along the corridor highest, 119\,m from the existing signal, and finds that only 26\% of the estimated crossing demand lies within the signal's area of influence.
+\end{quote}
+\vspace{-1ex}
+
+\section{Theme}
+Safer speeds on rural roads and highways. The study corridor is a highway-grade arterial (three lanes per direction, central median, posted limit 40\kmh) that passes through a residential area. The controllable variable is vehicle operating speed; the population at risk is pedestrians, principally school children, who cross the corridor.
+
+\section{Problem definition}
+Bypasses on the urban fringe of Chennai are built to highway geometry but pass between residential and educational land uses, so pedestrians cross traffic whose operating speed exceeds the speed at which a struck pedestrian is likely to survive. No routine, low-cost method locates the segments and times of day at which this speed gap coincides with pedestrian exposure. Countermeasures are therefore installed reactively, after prolonged complaints or fatalities, and frequently at locations offset from the actual crossing demand.
+
+\section{Road users and place}
+The road users at risk are pedestrians, chiefly children walking to school, and residents crossing on foot in the evening and at night. The site is the Tambaram Eastern Bypass at its junction with Mahathma Gandhi Road, Chengalpattu district, Tamil Nadu. The SSM Nagar apartments lie on one side of the corridor; Srimathi Sundaravalli Memorial School and a college campus lie on the other. Exposure peaks between 07:30 and 09:00 and between 15:30 and 17:00 on school days; operating speeds are highest after 21:00, when traffic is free-flowing. A signal installed at the junction after several years of resident complaints reduced the risk at that point but does not serve crossings made elsewhere along the frontage.
+
+\section{Proposed solution}
+The corridor centreline is derived from OpenStreetMap (OSM) and divided into segments $i$ of length 50\,m. For each segment the method computes four quantities.
+
+\textit{Survivable speed} $V_{\mathrm{s},i}$ is assigned from Safe System thresholds \cite{itf2016} by dominant conflict type: 30\kmh{} where pedestrians mix with traffic, 50\kmh{} at junctions, 70\kmh{} where crossing is occasional, and 100\kmh{} where no roadside activity exists.
+
+\textit{Crossing demand} is the geometric mean of the land-use weights on the two sides,
+\begin{equation}
+D_i = \sqrt{W_{L,i}\,W_{R,i}}, \qquad W_{S,i} = \sum_{k \in S} w_k \, e^{-d_{ik}/150\,\mathrm{m}},
+\end{equation}
+where $w_k$ is the weight of building or school $k$ and $d_{ik}$ its distance from the segment. $D_i = 0$ when either side is empty, reflecting that a crossing requires an origin on one side and a destination on the other.
+
+\textit{Operating speed} $V_{85,i,t}$ is the 85th-percentile speed in time window $t$, measured from roadside video: a YOLO11n detector fine-tuned on the Chennai Traffic Dataset detects road users, ByteTrack associates detections across frames, a planar homography maps image coordinates to metres, and each vehicle's speed is the Theil--Sen slope of position against time. A GPS floating-car log is an alternative source.
+
+\textit{Risk} is the exposure-weighted excess fatality probability summed over windows,
+\begin{equation}
+R_i = \sum_t h_t\, E_{i,t} \left[ P(V_{85,i,t}) - P(V_{\mathrm{s},i}) \right], \qquad P(v) = \frac{1}{1 + e^{\,6.9 - 0.090\,v}},
+\end{equation}
+where $h_t$ is the window duration, $E_{i,t}$ the pedestrian exposure (demand scaled by the share of people on foot in window $t$), and $P(v)$ the pedestrian fatality probability at impact speed $v$ in km/h \cite{rosen2009}. Near-misses are quantified by post-encroachment time (PET), the interval between a pedestrian leaving a $2\times2$\,m cell of carriageway and a vehicle entering it.
+
+The output is a ranked list of segments, a segment-by-window risk matrix, and a counterfactual module that recomputes $R$ under a speed cap, an additional signalised crossing, or full signal compliance at night.
+
+\section{Novelty}
+Current practice locates speed countermeasures from enforcement data, blackspot lists of historical crashes, or road-attribute ratings such as iRAP. SpeedGap differs in four respects:
+\begin{enumerate}
+\item its screening variable is the mismatch $\Veighty - \Vs$ rather than a violation or a crash count;
+\item the mismatch is resolved by time of day, since a segment can be acceptable at 08:00 and hazardous at 23:00;
+\item exposure is derived from bilateral land use, which permits identification before fatalities occur;
+\item its inputs (a phone camera, an OSM export and the UDISE+ school register) are available to any district at negligible cost.
+\end{enumerate}
+
+\section{Road safety impact}
+The target outcome is a reduction of $\Veighty$ to $\Vs$ on the highest-ranked segments during the windows of pedestrian exposure. Impact is measured before and after intervention with the same instrument, using four indicators: $\Veighty$ and the share of vehicles exceeding 40\kmh; serious conflicts (PET $<1.5$\,s) per 100 crossings; the share of crossings outside a protected signal phase; and modelled fatality risk. Reducing impact speed from 75 to 40\kmh{} lowers $P$ from 0.46 to 0.04, and the power model \cite{nilsson2004}, $(v_1/v_0)^4$, predicts approximately 92\% fewer fatal crashes at the treated location. These are model estimates used to rank countermeasures, not casualty forecasts.
+
+\section{Evidence}
+India recorded 1,72,890 road deaths in 2023, 68.1\% of them attributed to overspeeding \cite{morth2024}. Tamil Nadu recorded 67,213 crashes and 18,347 deaths; Chengalpattu district recorded 3,402 crashes and 936 deaths, a 110.8\% increase in crashes over 2021 \cite{tnsta2024}. Red-light violation was the most frequent ground for licence suspension in the state (28\%), which limits the protection a signal provides when compliance is low. Within the $1.6\times0.9$\,km study area, OSM records 188 buildings. Proof-of-concept results are summarised in Table~\ref{tab:poc} and Figure~\ref{fig:profile}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Component & Result & Status \\
+\midrule
+Site model & 31 segments over 1,570\,m; peak at 750--800\,m; 26\% of demand within 75\,m of signal & real OSM data \\
+Detector & mAP@50 0.689, mAP@50--95 0.469 on 280 held-out frames; pedestrian AP@50 0.789 & validated \\
+Counterfactual & 40\kmh{} cap (500--1,050\,m) + night signal compliance: $-74\%$ daily risk & model \\
+Operating speeds & 45 / 60 / 50 / 55 / 75\kmh{} (school AM, day, school PM, evening, night) & provisional \\
+\bottomrule
+\end{tabular}
+\caption{Proof-of-concept results. Provisional speeds are replaced once field video is processed.}
+\label{tab:poc}
+\end{table}
+\vspace{-1.5ex}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{profile.png}
+\caption{Night-window speed profile along the corridor. Black: $\Veighty$ (provisional); green: $\Vs$; red fill: the speed gap; bars: crossing demand $D_i$. The vertical line marks the signal at 656\,m.}
+\label{fig:profile}
+\end{figure}
+\vspace{-2ex}
+
+\section{Feasibility}
+The intended deployers are the Chengalpattu District Road Safety Committee, Tambaram City Corporation and the State Highways Department; traffic police can use the ranking to site enforcement. The software and data are free. Equipment is limited to a smartphone and a laptop, and existing CCTV feeds can substitute for new recordings. The detector processes about 18 frames per second on a laptop CPU (55\,ms per frame), so a 15-minute clip is analysed in about 12 minutes. The proposed pilot covers the bypass from SSM Nagar to Perungalathur, with measurements before and after one countermeasure at the highest-ranked segment.
+
+{\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{itf2016} ITF (2016). \textit{Zero Road Deaths and Serious Injuries: Leading a Paradigm Shift to a Safe System}. OECD Publishing.
+\bibitem{morth2024} MoRTH (2024). \textit{Road Accidents in India 2023}. Ministry of Road Transport and Highways.
+\bibitem{nilsson2004} Nilsson, G. (2004). \textit{Traffic Safety Dimensions and the Power Model}. Lund University.
+\bibitem{rosen2009} Ros\'en, E. and Sander, U. (2009). Pedestrian fatality risk as a function of car impact speed. \textit{Accident Analysis and Prevention}, 41(3), 536--542.
+\bibitem{tnsta2024} TN STA (2024). \textit{Road Accident Analysis in Tamil Nadu 2023}. State Transport Authority.
+\end{thebibliography}}
+
+\end{document}
